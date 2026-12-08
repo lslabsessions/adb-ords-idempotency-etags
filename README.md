@@ -46,7 +46,7 @@ I fetched the profile from both endpoints, then changed the address from `10 Oak
 
 Every write path that changes the profile JSON must also advance `profile_version` for the QUERY validator to remain reliable.
 
-![Conditional GET results after the address changed without a version increment](screenshots/014_get_without_version_change.webp)
+![Conditional GET results after the address changed without a version increment](screenshots/014_get_without_version_change.jpg)
 
 ## Choosing between HASH and QUERY
 
@@ -95,7 +95,7 @@ The ORDS schema alias was `app_dev`. The PowerShell scripts take the schema URL 
 | 001 | [`sql/001_create_lab_tables.sql`](sql/001_create_lab_tables.sql) | Create the profile and request tables. |
 | 002 | [`sql/002_create_user_procedure.sql`](sql/002_create_user_procedure.sql) | Create the PL/SQL procedure for idempotent POST requests. |
 | 003 | [`sql/003_define_users_post.sql`](sql/003_define_users_post.sql) | Define the POST handler and its Idempotency-Key input header. |
-| 004 | [`sql/004_protect_profile_module.sql`](sql/004_protect_profile_module.sql) | Register the lab OAuth2 client, generate its secret, and grant it access to the profile module. |
+| 004 | [`sql/004_protect_profile_module.sql`](sql/004_protect_profile_module.sql) | Grant the registered OAuth2 client access to the module. |
 | 005 | [`tests/curl/005_post_without_key.ps1`](tests/curl/005_post_without_key.ps1) | Send the same POST twice without a key. |
 | 006 | [`tests/curl/006_post_with_repeated_key.ps1`](tests/curl/006_post_with_repeated_key.ps1) | Repeat the key with the original body, then change the postal code. |
 | 007 | [`sql/007_verify_post_results.sql`](sql/007_verify_post_results.sql) | Inspect the profiles and stored request keys. |
@@ -131,20 +131,20 @@ The recorded runs used profile 3. On a fresh run, use an ID returned by POST. Sc
 
 | Screenshot | Script | Action | Observed result |
 | --- | --- | --- | --- |
-| [001](screenshots/001_lab_tables_created.webp) | [001](sql/001_create_lab_tables.sql) | Create the tables and query `USER_TABLES`. | Both `LAB_USERS` and `LAB_USER_REQUESTS` appear. |
-| [002](screenshots/002_create_user_procedure_valid.webp) | [002](sql/002_create_user_procedure.sql) | Compile `LAB_CREATE_USER` and query `USER_OBJECTS`. | The procedure status is `VALID`. |
-| [003](screenshots/003_users_post_header_mapping.webp) | [003](sql/003_define_users_post.sql) | Define the POST header parameter and query the ORDS metadata. | `POST users` maps `Idempotency-Key` to `idempotency_key`. |
-| [004](screenshots/004_profile_client_role.webp) | [004](sql/004_protect_profile_module.sql) | Grant the module access role to the OAuth2 client and query its roles. | The lab client has `profile_lab_access`. |
-| [005](screenshots/005_post_without_key.webp) | [005](tests/curl/005_post_without_key.ps1) | Send the same POST twice without a key. | Both responses are `201`, with user IDs 1 and 2. |
-| [006](screenshots/006_post_with_repeated_key.webp) | [006](tests/curl/006_post_with_repeated_key.ps1) | Send POSTs 1 and 2 with the same key and JSON. | Both responses are `201` with user ID 3. |
-| [007](screenshots/007_post_with_key_different_body.webp) | [006](tests/curl/006_post_with_repeated_key.ps1) | In the same run as screenshot 006, send POST 3 with the same key and change only `postal_code`. | `422` and a message explaining that the key was used with a different body. |
-| [008](screenshots/008_post_results.webp) | [007](sql/007_verify_post_results.sql) | Join the profiles to the stored request keys after the POST tests. | Three profiles exist. IDs 1 and 2 have no key. ID 3 has the key from screenshots 006 and 007. |
-| [009](screenshots/009_get_profile_etag_query.webp) | [010](tests/curl/010_get_profile_etags.ps1) | Read the QUERY endpoint and repeat the GET with its ETag in `If-None-Match`. | `200` with the profile, then `304` with no body. |
-| [010](screenshots/010_get_profile_etag_hash.webp) | [010](tests/curl/010_get_profile_etags.ps1) | Repeat the same two GETs on the HASH endpoint using its own ETag. | `200` with the profile, then `304` with no body. |
-| [011](screenshots/011_get_none_and_default.webp) | [012](tests/curl/012_get_profile_none_and_default.ps1) | Read the same profile through `/none` and `/default`. | Both return `200` and the same JSON. Only `/default` includes an ETag. |
-| [012](screenshots/012_put_profile_if_match.webp) | [014](tests/curl/014_put_profile_if_match.ps1) | Send two PUTs to the QUERY endpoint with the same `If-Match`, then read the profile. | `204` for `20 Maple Street` and `412` for `30 Elm Street`. The final GET shows `20 Maple Street`. |
-| [013](screenshots/013_put_profile_hash_if_match.webp) | [016](tests/curl/016_put_profile_hash_if_match.ps1) | Repeat the stale-write test on `/hash`, then send the original ETag in `If-None-Match`. | The PUTs return `204` and `412`. The final GET returns `200`, a new ETag and `10 Oak Street`. |
-| [014](screenshots/014_get_without_version_change.webp) | [017](tests/curl/017_get_profile_without_version_change.ps1) | During the pause, change the address in SQL and commit without incrementing `profile_version`. Repeat both conditional GETs. | QUERY returns `304`. HASH returns `200` with `42 Cedar Road`. |
+| [001](screenshots/001_lab_tables_created.jpg) | [001](sql/001_create_lab_tables.sql) | Create the tables and query `USER_TABLES`. | Both `LAB_USERS` and `LAB_USER_REQUESTS` appear. |
+| [002](screenshots/002_create_user_procedure_valid.jpg) | [002](sql/002_create_user_procedure.sql) | Compile `LAB_CREATE_USER` and query `USER_OBJECTS`. | The procedure status is `VALID`. |
+| [003](screenshots/003_users_post_header_mapping.jpg) | [003](sql/003_define_users_post.sql) | Define the POST header parameter and query the ORDS metadata. | `POST users` maps `Idempotency-Key` to `idempotency_key`. |
+| [004](screenshots/004_profile_client_role.jpg) | [004](sql/004_protect_profile_module.sql) | Grant the module access role to the OAuth2 client and query its roles. | The lab client has `profile_lab_access`. |
+| [005](screenshots/005_post_without_key.jpg) | [005](tests/curl/005_post_without_key.ps1) | Send the same POST twice without a key. | Both responses are `201`, with user IDs 1 and 2. |
+| [006](screenshots/006_post_with_repeated_key.jpg) | [006](tests/curl/006_post_with_repeated_key.ps1) | Send POSTs 1 and 2 with the same key and JSON. | Both responses are `201` with user ID 3. |
+| [007](screenshots/007_post_with_key_different_body.jpg) | [006](tests/curl/006_post_with_repeated_key.ps1) | In the same run as screenshot 006, send POST 3 with the same key and change only `postal_code`. | `422` and a message explaining that the key was used with a different body. |
+| [008](screenshots/008_post_results.jpg) | [007](sql/007_verify_post_results.sql) | Join the profiles to the stored request keys after the POST tests. | Three profiles exist. IDs 1 and 2 have no key. ID 3 has the key from screenshots 006 and 007. |
+| [009](screenshots/009_get_profile_etag_query.jpg) | [010](tests/curl/010_get_profile_etags.ps1) | Read the QUERY endpoint and repeat the GET with its ETag in `If-None-Match`. | `200` with the profile, then `304` with no body. |
+| [010](screenshots/010_get_profile_etag_hash.jpg) | [010](tests/curl/010_get_profile_etags.ps1) | Repeat the same two GETs on the HASH endpoint using its own ETag. | `200` with the profile, then `304` with no body. |
+| [011](screenshots/011_get_none_and_default.jpg) | [012](tests/curl/012_get_profile_none_and_default.ps1) | Read the same profile through `/none` and `/default`. | Both return `200` and the same JSON. Only `/default` includes an ETag. |
+| [012](screenshots/012_put_profile_if_match.jpg) | [014](tests/curl/014_put_profile_if_match.ps1) | Send two PUTs to the QUERY endpoint with the same `If-Match`, then read the profile. | `204` for `20 Maple Street` and `412` for `30 Elm Street`. The final GET shows `20 Maple Street`. |
+| [013](screenshots/013_put_profile_hash_if_match.jpg) | [016](tests/curl/016_put_profile_hash_if_match.ps1) | Repeat the stale-write test on `/hash`, then send the original ETag in `If-None-Match`. | The PUTs return `204` and `412`. The final GET returns `200`, a new ETag and `10 Oak Street`. |
+| [014](screenshots/014_get_without_version_change.jpg) | [017](tests/curl/017_get_profile_without_version_change.ps1) | During the pause, change the address in SQL and commit without incrementing `profile_version`. Repeat both conditional GETs. | QUERY returns `304`. HASH returns `200` with `42 Cedar Road`. |
 
 ## References
 
