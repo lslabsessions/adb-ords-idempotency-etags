@@ -1,0 +1,17 @@
+# Local environment variables and credentials
+.env
+.env.*
+!.env.example
+/secrets/
+
+# Local Oracle connection files and Autonomous Database wallets
+/wallet/
+/Wallet_*/
+Wallet_*.zip
+cwallet.sso
+ewallet.p12
+
+# Local editor settings and OS files
+/.vscode/
+.DS_Store
+Thumbs.db
